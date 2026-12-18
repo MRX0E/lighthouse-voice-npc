@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime persisted callback store (hashed only, still keep out of VCS)
+data/
+*.ledger.json
+
+# Internal planning & cutover notes (never push to public GitHub)
+_internal_specs/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+coverage/

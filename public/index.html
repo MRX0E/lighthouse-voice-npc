@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moss — The Last Lighthouse Lost &amp; Found</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="lighthouse-beam" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="brand">
+      <div class="lantern-icon" id="lanternPulse" title="Lighthouse Beacon"></div>
+      <div>
+        <h1>THE LAST LIGHTHOUSE <span class="brass-text">LOST &amp; FOUND</span></h1>
+        <p class="subtitle">Night-Desk Keeper: <strong>Moss</strong> &middot; Twilio ConversationRelay Voice-First NPC</p>
+      </div>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill" id="brainBadge">BRAIN: loading...</span>
+      <span class="pill" id="connBadge">LINE: IDLE</span>
+      <span class="pill pill-timer" id="callTimer">00:00</span>
+    </div>
+  </header>
+
+  <main class="workspace-grid">
+    <!-- LEFT: Vintage Brass Telephone Booth + Outbound Judge Card -->
+    <section class="panel phone-panel">
+      <div class="panel-header">
+        <h2>BRASS HANDSET BOOTH</h2>
+        <span class="tag">WSS /mock-relay</span>
+      </div>
+
+      <div class="caller-id-row">
+        <label for="callerPhoneInput">Simulated Caller Number (HMAC Callback Memory)</label>
+        <div class="inline-row">
+          <input id="callerPhoneInput" type="text" value="+14155550199" placeholder="+14155550199" />
+          <button id="randomCallerBtn" class="btn btn-ghost" title="Generate new caller number">New #</button>
+        </div>
+      </div>
+
+      <div class="call-actions">
+        <button id="dialBtn" class="btn btn-primary">Dial Moss</button>
+        <button id="hangupBtn" class="btn btn-danger" disabled>Hang Up</button>
+      </div>
+
+      <div class="voice-controls">
+        <button id="bargeInBtn" class="btn btn-amber" disabled title="Simulate caller interrupting Moss mid-sentence">
+          Barge-In (Interrupt)
+        </button>
+        <button id="silenceBtn" class="btn btn-ghost" disabled title="Trigger 7s fog silence watchdog immediately">
+          Sim 7s Silence
+        </button>
+      </div>
+
+      <div class="toggles-row">
+        <label class="toggle">
+          <input type="checkbox" id="ttsToggle" checked />
+          <span>Browser Voice (TTS)</span>
+        </label>
+        <button id="pttBtn" class="btn btn-mic" disabled title="Hold or click to speak using Web Speech API">
+          Mic: Speak
+        </button>
+      </div>
+      <div class="mic-status" id="micStatus">Ready. Dial Moss to open the copper switchboard.</div>
+
+      <div class="keypad-wrapper">
+        <div class="keypad-label">
+          <span>DTMF SWITCHBOARD KEYPAD</span>
+          <span class="hint-text">1 Compass &middot; 2 Watch &middot; 3 Key</span>
+        </div>
+        <div class="keypad-grid" id="dtmfKeypad">
+          <button class="key key-highlight" data-digit="1"><strong>1</strong><small>COMPASS</small></button>
+          <button class="key key-highlight" data-digit="2"><strong>2</strong><small>WATCH</small></button>
+          <button class="key key-highlight" data-digit="3"><strong>3</strong><small>KEY</small></button>
+          <button class="key" data-digit="4"><strong>4</strong><small>GHI</small></button>
+          <button class="key" data-digit="5"><strong>5</strong><small>JKL</small></button>
+          <button class="key" data-digit="6"><strong>6</strong><small>MNO</small></button>
+          <button class="key" data-digit="7"><strong>7</strong><small>PQRS</small></button>
+          <button class="key" data-digit="8"><strong>8</strong><small>TUV</small></button>
+          <button class="key" data-digit="9"><strong>9</strong><small>WXYZ</small></button>
+          <button class="key" data-digit="*"><strong>*</strong><small>&nbsp;</small></button>
+          <button class="key" data-digit="0"><strong>0</strong><small>OPR</small></button>
+          <button class="key" data-digit="#"><strong>#</strong><small>&nbsp;</small></button>
+        </div>
+      </div>
+
+      <!-- Live Judge Dial-In & Outbound Trigger Card -->
+      <div class="judge-card" id="judgeCard">
+        <div class="judge-card-head">
+          <h3>LIVE PHONE &amp; JUDGE TRIGGER</h3>
+          <span class="tag tag-subtle" id="outboundStateTag">LOCAL MOCK</span>
+        </div>
+        <p class="judge-number" id="liveNumberDisplay">
+          Live Twilio number: <strong>Not configured yet (Mock Booth active)</strong>
+        </p>
+        <form id="outboundForm" class="outbound-form">
+          <input id="outboundPhone" type="tel" placeholder="+14155550199" autocomplete="tel" />
+          <input id="outboundPin" type="password" placeholder="Access PIN (if enabled)" />
+          <button id="callMeBtn" type="submit" class="btn btn-brass">Call Me (Live Twilio)</button>
+        </form>
+        <p class="outbound-feedback" id="outboundFeedback"></p>
+      </div>
+    </section>
+
+    <!-- CENTER: Five-Act Ledger + Live Transcript + Prompt Input -->
+    <section class="panel ledger-panel">
+      <div class="panel-header">
+        <h2>BRASS LEDGER &amp; LIVE CALL</h2>
+        <span class="tag" id="latencyBadge">TTFT: --</span>
+      </div>
+
+      <div class="beats-ribbon" id="beatsRibbon">
+        <span class="beat-step" data-beat="OPENING">1. Opening</span>
+        <span class="beat-step" data-beat="INTAKE">2. Intake</span>
+        <span class="beat-step" data-beat="SHELF_RITUAL">3. Shelf DTMF</span>
+        <span class="beat-step" data-beat="CLAIM_CODE">4. Claim Code</span>
+        <span class="beat-step" data-beat="FAREWELL">5. Farewell</span>
+      </div>
+
+      <div class="ledger-card">
+        <div class="ledger-field">
+          <span class="field-label">CALLER ALIAS</span>
+          <span class="field-value" id="ledgerAlias">—</span>
+        </div>
+        <div class="ledger-field">
+          <span class="field-label">LOGGED LOSS</span>
+          <span class="field-value" id="ledgerLost">—</span>
+        </div>
+        <div class="ledger-field">
+          <span class="field-label">SHELF KEEPSAKE</span>
+          <span class="field-value" id="ledgerShelf">—</span>
+        </div>
+        <div class="ledger-field ledger-claim">
+          <span class="field-label">CLAIM CODE</span>
+          <span class="claim-stamp" id="ledgerClaimCode">UNSTAMPED</span>
+        </div>
+      </div>
+
+      <div class="transcript-box" id="transcriptBox">
+        <div class="empty-state">
+          Click <strong>Dial Moss</strong> to start an isomorphic ConversationRelay voice session.<br />
+          Complete a call to earn a claim code, then hang up and dial again with the same number to trigger HMAC callback recognition.
+        </div>
+      </div>
+
+      <div class="quick-chips" id="quickChips">
+        <button class="chip" data-text="Hi, I'm Maya and I lost my sleep this week.">Maya: Lost sleep</button>
+        <button class="chip" data-text="About three nights ago near the harbor pier.">3 nights ago</button>
+        <button class="chip" data-text="Are you an AI?">Ask: Are you an AI?</button>
+        <button class="chip" data-text="Thanks Moss, ink it shut and goodnight.">Ink &amp; Goodnight</button>
+      </div>
+
+      <form id="promptForm" class="prompt-form">
+        <input
+          id="promptInput"
+          type="text"
+          placeholder="Type what you say to Moss (or use Mic / DTMF)..."
+          disabled
+          autocomplete="off"
+        />
+        <button id="sendPromptBtn" type="submit" class="btn btn-primary" disabled>Send</button>
+      </form>
+    </section>
+
+    <!-- RIGHT: Real-Time ConversationRelay Protocol Frame Monitor -->
+    <section class="panel protocol-panel">
+      <div class="panel-header">
+        <h2>CONVERSATIONRELAY WIRE FRAMES</h2>
+        <div class="inline-row">
+          <span class="tag" id="frameCountBadge">0 frames</span>
+          <button id="clearFramesBtn" class="btn btn-ghost btn-xs">Clear</button>
+        </div>
+      </div>
+      <p class="protocol-note">
+        Strict Twilio wire compliance: <code>text.interruptible</code> is always <code>boolean</code>,
+        every turn flushes with <code>last: true</code>, and <code>hints</code> emits right after <code>setup</code>.
+      </p>
+      <div class="frame-log" id="frameLog"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
